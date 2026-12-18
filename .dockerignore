@@ -1,8 +1,0 @@
-.git
-.claude
-node_modules
-deployment-package
-public_html/.env
-public_html/vendor
-public_html/hot
-public_html/uploads
