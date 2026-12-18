@@ -28,6 +28,14 @@ class HomePageTest extends TestCase
             ->assertSee('Atharva Metal Pvt. Ltd.')
             ->assertSee('alt="Britannia Industries Ltd."', false)
             ->assertSee('alt="ITC Ltd."', false)
+            ->assertSee('src="'.asset('images/clients/uno-minda.webp').'"', false)
+            ->assertSee('alt="UNO Minda"', false)
+            ->assertSee('src="'.asset('images/clients/atharva.webp').'"', false)
+            ->assertSee('alt="Atharva Metal Pvt. Ltd."', false)
+            ->assertSee('src="'.asset('images/clients/vakratund-transport.webp').'"', false)
+            ->assertSee('alt="Vakratund Transport"', false)
+            ->assertSee('src="'.asset('images/clients/morde.webp').'"', false)
+            ->assertSee('alt="Morde"', false)
             ->assertDontSee('Client names are listed as supplied in the company profile.')
             ->assertSee('Verified operating scale')
             ->assertSee('Road freight capacity proven since 2015')
@@ -36,11 +44,11 @@ class HomePageTest extends TestCase
             ->assertSee('₹3 Cr')
             ->assertSee('Freight transportation services')
             ->assertSeeText('Road transport services for every load size')
-            ->assertSee('Full truck load (FTL) transport')
-            ->assertSee('Part truck load (PTL) transport')
-            ->assertSee('Primary transportation')
-            ->assertSee('Secondary distribution')
-            ->assertSee('Last-mile delivery')
+            ->assertSee('Full Truck Load (FTL)')
+            ->assertSee('Part Truck Load (PTL)')
+            ->assertSee('Primary Transportation')
+            ->assertSee('Secondary Distribution')
+            ->assertSee('Last-Mile Delivery')
             ->assertSeeText('Vehicles matched to the cargo')
             ->assertSee('Dispatch coordination')
             ->assertSee('Road safety and vehicle readiness')
@@ -50,18 +58,12 @@ class HomePageTest extends TestCase
             ->assertSee('Growth since 2015')
             ->assertSee('ATYUSHA LOGISTICS LLP founded to coordinate road freight for industrial cargo.')
             ->assertSee('4000+ vehicle placements and 30+ customers supported by 24/7 operational support and MIS reporting.')
-            ->assertSeeText('Request a freight quote')
-            ->assertSee(route('about'), false)
-            ->assertSee(route('services'), false)
-            ->assertSee(route('fleet'), false)
-            ->assertSee(route('clients'), false)
-            ->assertSee(route('contact'), false)
-            ->assertSee('images/fleet/indian-highway-truck.jpg', false)
-            ->assertSee('images/fleet/tata-ace.jpg', false)
-            ->assertSee('images/fleet/tata-407-truck.jpg', false)
-            ->assertSee('images/fleet/tata-909-truck.jpg', false)
-            ->assertSee('images/fleet/indian-container-truck.jpg', false)
-            ->assertSee('images/fleet/container-truck-nh17.jpg', false)
+            ->assertSee('href="#about"', false)
+            ->assertSee('href="#services"', false)
+            ->assertSee('href="#fleet"', false)
+            ->assertSee('href="#clients"', false)
+            ->assertSee('href="#contact"', false)
+            ->assertDontSee('images/fleet/', false)
             ->assertDontSee('atyusha-branded/fleet', false)
             ->assertDontSee('atyusha-container-truck.webp', false)
             ->assertDontSee('fleet-photo-credit', false)
@@ -69,15 +71,18 @@ class HomePageTest extends TestCase
             ->assertSee('images/atyusha-logo.jpg')
             ->assertSee('Fleet & Infrastructure')
             ->assertSee('Office No. 39, Mahaganapati Vyapar Sankul, Ranjangaon Ganpati, Pune, Maharashtra – 412209, India')
-            ->assertSee('mailto:AtyushaLogistics2@gmail.com', false)
-            ->assertSee('tel:+91985032058', false)
+            ->assertSee('mailto:atyushalogistics@gmail.com', false)
+            ->assertDontSee('AtyushaLogistics2@gmail.com')
+            ->assertSee('tel:+919850352058', false)
             ->assertDontSee('Subscribe to our newsletter')
             ->assertDontSee('id="newsletter-email"', false)
-            ->assertDontSee('Facebook')
+            ->assertSee('aria-label="Facebook"', false)
             ->assertSee('Instagram')
             ->assertDontSee('TikTok')
             ->assertSee('WhatsApp')
-            ->assertSeeInOrder(['Designed by Ventar Solutions', '&copy; 2026', 'ATYUSHA LOGISTICS LLP', 'All rights reserved.'], false);
+            ->assertSee('<p class="site-footer__copyright">&copy; 2026 <strong class="site-footer__company">ATYUSHA LOGISTICS LLP</strong>. All rights reserved.</p>', false)
+            ->assertSeeText('© 2026 ATYUSHA LOGISTICS LLP. All rights reserved.')
+            ->assertSeeText('Designed and Developed by Ventar Solutions');
     }
 
     public function test_homepage_has_seo_metadata_single_h1_and_verified_structured_data(): void
@@ -100,30 +105,37 @@ class HomePageTest extends TestCase
         $this->assertSame('412209', $schema['address']['postalCode']);
     }
 
-    public function test_homepage_fleet_showcase_renders_five_circular_vehicle_photos(): void
+    public function test_homepage_hero_plays_the_supplied_video_once_above_the_existing_introduction(): void
     {
-        $vehiclePhotos = [
-            'Tata Ace' => 'tata-ace.jpg',
-            'Tata 407' => 'tata-407-truck.jpg',
-            'Tata 709 / 909' => 'tata-909-truck.jpg',
-            '22 FT Vehicles' => 'indian-container-truck.jpg',
-            'Container Trucks' => 'container-truck-nh17.jpg',
-        ];
+        $this->assertFileExists(public_path('videos/hero-truck.mp4'));
+        $this->assertFileExists(public_path('images/atyusha-branded/hero-truck-poster.webp'));
 
-        $response = $this->get('/')
-            ->assertOk()
-            ->assertSee('<span class="heading-accent">to the cargo</span>', false)
-            ->assertSee('From the Tata Ace for local drops to 22 FT vehicles and container trucks for long-haul loads, we place trucks sized to your consignment, route and timeline.')
-            ->assertSee('data-fleet-orbit', false)
-            ->assertDontSee('fleet-capacity-showcase', false)
-            ->assertDontSee('fleet-showcase-image', false);
+        $response = $this->get('/')->assertOk();
+        $content = $response->getContent();
+        $videoTag = substr($content, strpos($content, '<video'), strpos($content, '</video>') - strpos($content, '<video'));
 
-        foreach ($vehiclePhotos as $vehicleName => $photo) {
-            $this->assertFileExists(public_path('images/fleet/'.$photo));
-            $response->assertSee($vehicleName)
-                ->assertSee('src="'.asset('images/fleet/'.$photo).'"', false);
+        foreach (['autoplay', 'muted', 'playsinline', 'preload="metadata"', 'poster="'.asset('images/atyusha-branded/hero-truck-poster.webp').'"', '<source src="'.asset('videos/hero-truck.mp4').'" type="video/mp4">'] as $attribute) {
+            $this->assertStringContainsString($attribute, $videoTag);
         }
 
-        $this->assertSame(5, substr_count($response->getContent(), 'class="fleet-orbit__item"'));
+        $this->assertStringNotContainsString('loop', $videoTag);
+
+        $response->assertDontSee('hero-cine__img', false)
+            ->assertDontSee('hero-tata-truck', false)
+            ->assertSeeInOrder([
+                'id="home"',
+                '<video',
+                'href="#hero-intro" data-hero-video-next',
+                'id="hero-intro"',
+                'Industrial road freight from Pune',
+                'ATYUSHA LOGISTICS LLP is a road transport company in Ranjangaon Ganpati, Pune',
+                'href="#contact">Request a Freight Quote</a>',
+                'href="#services"',
+                'Explore Transport Services',
+                'Ranjangaon Ganpati, Pune, Maharashtra',
+                'Established 2015',
+                'Road freight coordination',
+                'id="operating-scale"',
+            ], false);
     }
 }

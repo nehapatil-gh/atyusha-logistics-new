@@ -15,6 +15,7 @@
 /auth.json
 /node_modules
 /public_html/vendor
+/public_html/uploads
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot

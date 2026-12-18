@@ -4,28 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Mail\QuotationRequestMail;
 use App\Models\ContactEnquiry;
+use App\Models\SiteContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 use InvalidArgumentException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ContactController extends Controller
 {
-    public const SERVICES = [
-        'Full Truck Load (FTL)',
-        'Part Truck Load (PTL)',
-        'Primary Transportation',
-        'Secondary Distribution',
-        'Last-Mile Delivery',
-        'Reverse Logistics',
-    ];
-
-    public function show(): View
+    /**
+     * The services a visitor can choose in the quotation form: the current service names.
+     *
+     * @return list<string>
+     */
+    public static function serviceOptions(): array
     {
-        return view('pages.contact', ['services' => self::SERVICES]);
+        return array_column(ServicesController::services(), 'title');
     }
 
     public function store(Request $request): RedirectResponse
@@ -35,7 +31,7 @@ class ContactController extends Controller
             'phone' => ['required', 'string', 'max:30', 'regex:/^(?:(?:\+|00)91(?:\s|\.|-)?)?0?[6-9](?:(?:\s|\.|-)*\d){9}$/'],
             'email' => ['nullable', 'email:rfc', 'max:254'],
             'company' => ['nullable', 'string', 'max:160'],
-            'service' => ['nullable', Rule::in(self::SERVICES)],
+            'service' => ['nullable', Rule::in(self::serviceOptions())],
             'details' => ['nullable', 'string', 'max:10000'],
             'website' => ['nullable', 'url', 'max:255'],
         ]);
@@ -59,15 +55,15 @@ class ContactController extends Controller
                     $message->replyTo($validated['email'], $validated['name']);
                 }
 
-                Mail::to('AtyushaLogistics2@gmail.com')->send($message);
+                Mail::to('atyushalogistics@gmail.com')->send($message);
             } catch (TransportExceptionInterface|InvalidArgumentException $exception) {
                 report($exception);
                 $notificationWarning = 'Your enquiry was saved, but we could not send the notification email.';
             }
         }
 
-        $response = to_route('contact')
-            ->with('success', 'Thank you for contacting Atyusha Logistics. Your enquiry has been submitted successfully. Our team will get back to you soon.');
+        $response = redirect()->to(route('home').'#contact')
+            ->with('success', SiteContent::text('quote.success_message'));
 
         if ($notificationWarning !== null) {
             $response->with('warning', $notificationWarning);

@@ -7,7 +7,10 @@
         ['name' => 'Whirlpool of India', 'logo' => 'whirlpool.svg', 'width' => 1680, 'height' => 560],
         ['name' => 'LG Electronics', 'logo' => 'lg.svg', 'width' => 225, 'height' => 99],
         ['name' => 'Minds Corp. Ltd.', 'logo' => null, 'width' => null, 'height' => null],
-        ['name' => 'Atharva Metal Pvt. Ltd.', 'logo' => null, 'width' => null, 'height' => null],
+        ['name' => 'Atharva Metal Pvt. Ltd.', 'logo' => 'atharva.webp', 'width' => 250, 'height' => 160, 'large' => true],
+        ['name' => 'UNO Minda', 'logo' => 'uno-minda.webp', 'width' => 349, 'height' => 160],
+        ['name' => 'Vakratund Transport', 'logo' => 'vakratund-transport.webp', 'width' => 166, 'height' => 200, 'large' => true],
+        ['name' => 'Morde', 'logo' => 'morde.webp', 'width' => 547, 'height' => 140],
     ];
 @endphp
 
@@ -20,7 +23,7 @@
                         <li class="client-partner-marquee__item">
                             @if ($partner['logo'])
                                 <img
-                                    class="client-partner-marquee__logo{{ $partner['width'] / $partner['height'] < 1.2 ? ' client-partner-marquee__logo--square' : '' }}"
+                                    class="client-partner-marquee__logo{{ $partner['width'] / $partner['height'] < 1.2 ? ' client-partner-marquee__logo--square' : '' }}{{ ($partner['large'] ?? false) ? ' client-partner-marquee__logo--large' : '' }}"
                                     src="{{ asset('images/clients/' . $partner['logo']) }}"
                                     alt="{{ $isDuplicate ? '' : $partner['name'] }}"
                                     width="{{ $partner['width'] }}"

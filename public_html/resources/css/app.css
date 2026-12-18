@@ -2284,8 +2284,8 @@ img {
 
 .site-footer__main {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 1.35fr) minmax(0, 0.9fr);
-    grid-template-areas: "brand menu contacts socials";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.45fr);
+    grid-template-areas: "brand menu contacts";
     gap: 34px 28px;
     padding-bottom: 48px;
 }
@@ -2297,9 +2297,11 @@ img {
 
 .site-footer--standard .site-footer__brand-column {
     display: flex;
+    flex-direction: column;
     align-items: center;
     align-self: stretch;
     justify-content: center;
+    gap: 20px;
     padding: 8px 0;
 }
 
@@ -2324,8 +2326,7 @@ img {
 }
 
 .site-footer__menu-column,
-.site-footer__contact-column,
-.site-footer__socials-column {
+.site-footer__contact-column {
     min-width: 0;
     padding-left: 24px;
     border-left: 1px solid rgba(220, 232, 245, 0.16);
@@ -2337,10 +2338,6 @@ img {
 
 .site-footer__contact-column {
     grid-area: contacts;
-}
-
-.site-footer__socials-column {
-    grid-area: socials;
 }
 
 .site-footer .site-footer__label {
@@ -2405,17 +2402,17 @@ img {
 }
 
 .site-footer__socials {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    justify-content: center;
     gap: 10px;
-    max-width: 220px;
 }
 
 .site-footer__socials a {
     display: flex;
-    min-height: 44px;
+    width: 40px;
+    height: 40px;
     align-items: center;
-    gap: 10px;
-    padding: 8px 14px;
+    justify-content: center;
     border: 1px solid rgba(220, 232, 245, 0.14);
     border-radius: 10px;
 }
@@ -2438,29 +2435,93 @@ img {
     transform: none;
 }
 
-.site-footer__bottom {
+.site-footer .site-footer__bottom {
+    position: relative;
     display: flex;
-    min-height: 64px;
+    min-height: 68px;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 6px 10px;
-    padding: 16px 0;
-    color: rgba(232, 238, 245, 0.68);
-    border-top: 1px solid rgba(220, 232, 245, 0.16);
-    font-size: 0.78rem;
-    text-align: center;
+    gap: 8px 32px;
+    padding-top: 22px;
+    padding-bottom: 22px;
+    color: rgba(232, 238, 245, 0.62);
+    border-top: 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.01em;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.site-footer .site-footer__bottom::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 154, 84, 0.7) 0%, rgba(241, 106, 54, 0.32) 22%, rgba(220, 232, 245, 0.14) 46%, rgba(220, 232, 245, 0.14) 100%);
+    content: '';
+}
+
+.site-footer .site-footer__bottom::after {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 56px;
+    height: 3px;
+    background: linear-gradient(90deg, #ff9a54, #ff7136);
+    border-radius: 3px;
+    content: '';
 }
 
 .site-footer__bottom p {
     margin: 0;
 }
 
-@media (min-width: 768px) {
-    .site-footer__credit::after {
-        margin-left: 10px;
-        content: '\00B7';
-        opacity: 0.6;
+.site-footer__copyright {
+    color: rgba(232, 238, 245, 0.72);
+}
+
+.site-footer__company {
+    color: #fff;
+    font-weight: 650;
+    letter-spacing: 0.05em;
+}
+
+.site-footer__credit {
+    color: rgba(232, 238, 245, 0.5);
+    font-size: 0.76rem;
+}
+
+.site-footer__credit-name {
+    color: rgba(255, 173, 134, 0.9);
+    font-weight: 600;
+}
+
+@media (max-width: 991.98px) {
+    .site-footer .site-footer__bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 4px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .site-footer .site-footer__bottom {
+        align-items: center;
+        padding-top: 20px;
+        text-align: center;
+    }
+
+    .site-footer .site-footer__bottom::before {
+        background: linear-gradient(90deg, rgba(220, 232, 245, 0.08) 0%, rgba(241, 106, 54, 0.4) 50%, rgba(220, 232, 245, 0.08) 100%);
+    }
+
+    .site-footer .site-footer__bottom::after {
+        left: 50%;
+        transform: translateX(-50%);
     }
 }
 
@@ -2475,11 +2536,15 @@ img {
     }
 
     .site-footer__menu-column,
-    .site-footer__contact-column,
-    .site-footer__socials-column {
+    .site-footer__contact-column {
         padding: 22px 0 0;
         border-top: 1px solid rgba(220, 232, 245, 0.16);
         border-left: 0;
+    }
+
+    .site-footer__socials a {
+        width: 44px;
+        height: 44px;
     }
 
     .site-footer__contact {
@@ -2507,8 +2572,7 @@ img {
     }
 
     .site-footer__menu-column,
-    .site-footer__contact-column,
-    .site-footer__socials-column {
+    .site-footer__contact-column {
         padding-top: 20px;
     }
 
@@ -2523,10 +2587,10 @@ img {
 
 @media (max-width: 1023.98px) {
     .site-footer--standard .site-footer__main {
-        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 0.9fr);
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
         grid-template-areas:
-            "brand brand brand"
-            "menu contacts socials";
+            "brand brand"
+            "menu contacts";
         gap: 28px 24px;
     }
 
@@ -2535,8 +2599,7 @@ img {
     }
 
     .site-footer--standard .site-footer__menu-column,
-    .site-footer--standard .site-footer__contact-column,
-    .site-footer--standard .site-footer__socials-column {
+    .site-footer--standard .site-footer__contact-column {
         padding: 22px 0 0;
         border-top: 1px solid rgba(220, 232, 245, 0.16);
         border-left: 0;
@@ -2559,19 +2622,13 @@ img {
         grid-template-areas:
             "brand"
             "menu"
-            "contacts"
-            "socials";
+            "contacts";
         gap: 22px;
     }
 
     .site-footer--standard .site-footer__menu {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px 16px;
-    }
-
-    .site-footer--standard .site-footer__socials {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-width: none;
     }
 }
 
@@ -4418,6 +4475,11 @@ html:not(.has-scroll-reveal) .services-page-section__heading h2::after {
 
 .client-partner-marquee--homepage .client-partner-marquee__logo--square {
     height: calc(var(--partner-logo-height) * 1.25);
+}
+
+/* Near-square logos with small lettering need a taller slot to stay legible */
+.client-partner-marquee--homepage .client-partner-marquee__logo--large {
+    height: calc(var(--partner-logo-height) * 1.5);
 }
 
 .client-partner-marquee--homepage .client-partner-marquee__name {

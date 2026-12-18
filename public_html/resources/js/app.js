@@ -463,3 +463,604 @@ document.querySelectorAll('[data-submit-once]').forEach((form) => {
         }
     });
 });
+
+const siteHeader = document.querySelector('.site-header');
+
+if (siteHeader instanceof HTMLElement) {
+    let isHeaderFrameQueued = false;
+
+    const updateHeaderState = () => {
+        siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
+        isHeaderFrameQueued = false;
+    };
+
+    window.addEventListener('scroll', () => {
+        if (!isHeaderFrameQueued) {
+            isHeaderFrameQueued = true;
+            window.requestAnimationFrame(updateHeaderState);
+        }
+    }, { passive: true });
+
+    updateHeaderState();
+}
+
+/**
+ * Enhances a native scroll-snap row with previous/next buttons, a progress
+ * bar, keyboard arrows and mouse drag. Touch devices keep native swiping.
+ */
+function initialiseSlider(slider) {
+    const track = slider.querySelector('[data-slider-track]');
+
+    if (!(track instanceof HTMLElement)) {
+        return;
+    }
+
+    const findControl = (attribute) => slider.querySelector(`[${attribute}]`)
+        ?? (track.id ? document.querySelector(`[${attribute}][aria-controls="${track.id}"]`) : null);
+    const previousButton = findControl('data-slider-prev');
+    const nextButton = findControl('data-slider-next');
+    const controls = previousButton?.closest('.slider-controls') ?? null;
+    const progress = slider.querySelector('[data-slider-progress]');
+
+    const getStep = () => {
+        const firstSlide = track.firstElementChild;
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+
+        return firstSlide instanceof HTMLElement ? firstSlide.offsetWidth + gap : track.clientWidth * 0.8;
+    };
+
+    const getMaxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
+
+    const getSlideScrollLeft = (slide) => {
+        const trackStyle = getComputedStyle(track);
+        const startInset = parseFloat(trackStyle.scrollPaddingLeft) || parseFloat(trackStyle.paddingLeft) || 0;
+        const offset = slide.getBoundingClientRect().left - track.getBoundingClientRect().left;
+
+        return Math.min(getMaxScroll(), Math.max(0, track.scrollLeft + offset - startInset));
+    };
+
+    const getCurrentSlideIndex = () => {
+        const slideElements = Array.from(track.children).filter((slide) => slide instanceof HTMLElement);
+        let closestIndex = 0;
+        let closestDistance = Infinity;
+
+        slideElements.forEach((slide, index) => {
+            const distance = Math.abs(getSlideScrollLeft(slide) - track.scrollLeft);
+
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closestIndex = index;
+            }
+        });
+
+        return closestIndex;
+    };
+
+    const scrollToSlide = (slide) => {
+        track.scrollTo({ left: getSlideScrollLeft(slide), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    };
+
+    const scrollByStep = (direction) => {
+        const slideElements = Array.from(track.children).filter((slide) => slide instanceof HTMLElement);
+
+        if (slideElements.length === 0) {
+            track.scrollBy({ left: direction * getStep(), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+
+            return;
+        }
+
+        const atEnd = track.scrollLeft >= getMaxScroll() - 4;
+        const currentIndex = direction < 0 && atEnd ? slideElements.length : getCurrentSlideIndex();
+        let targetIndex = Math.min(slideElements.length - 1, Math.max(0, currentIndex + direction));
+
+        while (direction < 0 && targetIndex > 0 && getSlideScrollLeft(slideElements[targetIndex]) >= track.scrollLeft - 4) {
+            targetIndex -= 1;
+        }
+
+        scrollToSlide(slideElements[targetIndex]);
+    };
+
+    const updateControls = () => {
+        const maxScroll = getMaxScroll();
+        const ratio = maxScroll > 0 ? track.scrollLeft / maxScroll : 1;
+        const visibleRatio = track.scrollWidth > 0 ? track.clientWidth / track.scrollWidth : 1;
+
+        if (previousButton instanceof HTMLButtonElement) {
+            previousButton.disabled = track.scrollLeft <= 4;
+        }
+
+        if (nextButton instanceof HTMLButtonElement) {
+            nextButton.disabled = track.scrollLeft >= maxScroll - 4;
+        }
+
+        if (progress instanceof HTMLElement) {
+            progress.style.setProperty('--slider-thumb', Math.min(1, visibleRatio).toFixed(4));
+            progress.style.setProperty('--slider-progress', ratio.toFixed(4));
+        }
+
+        slider.classList.toggle('is-scrollable', maxScroll > 4);
+
+        if (controls instanceof HTMLElement) {
+            controls.hidden = maxScroll <= 4;
+        }
+        updateActiveTab();
+    };
+
+    const tabs = Array.from(slider.querySelectorAll('[data-slider-tab]'));
+    const slides = Array.from(track.children);
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', (event) => {
+            const slide = slides[index];
+
+            if (!(slide instanceof HTMLElement)) {
+                return;
+            }
+
+            event.preventDefault();
+            scrollToSlide(slide);
+        });
+    });
+
+    const updateActiveTab = () => {
+        if (tabs.length === 0) {
+            return;
+        }
+
+        const activeIndex = track.scrollLeft >= getMaxScroll() - 4 ? tabs.length - 1 : getCurrentSlideIndex();
+
+        tabs.forEach((tab, index) => {
+            if (index === Math.min(activeIndex, tabs.length - 1)) {
+                tab.setAttribute('aria-current', 'true');
+            } else {
+                tab.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    previousButton?.addEventListener('click', () => scrollByStep(-1));
+    nextButton?.addEventListener('click', () => scrollByStep(1));
+
+    track.addEventListener('keydown', (event) => {
+        if (event.target !== track) {
+            return;
+        }
+
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            scrollByStep(event.key === 'ArrowRight' ? 1 : -1);
+        }
+    });
+
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let hasDragged = false;
+    let isDragging = false;
+
+    track.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) {
+            return;
+        }
+
+        isDragging = true;
+        hasDragged = false;
+        dragStartX = event.clientX;
+        dragStartScroll = track.scrollLeft;
+    });
+
+    track.addEventListener('pointermove', (event) => {
+        if (!isDragging) {
+            return;
+        }
+
+        const distance = event.clientX - dragStartX;
+
+        if (!hasDragged && Math.abs(distance) > 6) {
+            hasDragged = true;
+            track.setPointerCapture(event.pointerId);
+            track.classList.add('is-dragging');
+        }
+
+        if (hasDragged) {
+            track.scrollLeft = dragStartScroll - distance;
+        }
+    });
+
+    const endDrag = (event) => {
+        if (!isDragging) {
+            return;
+        }
+
+        isDragging = false;
+        track.classList.remove('is-dragging');
+
+        if (track.hasPointerCapture(event.pointerId)) {
+            track.releasePointerCapture(event.pointerId);
+        }
+    };
+
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+
+    track.addEventListener('click', (event) => {
+        if (hasDragged) {
+            event.preventDefault();
+            event.stopPropagation();
+            hasDragged = false;
+        }
+    }, true);
+
+    track.addEventListener('dragstart', (event) => event.preventDefault());
+
+    let isProgressFrameQueued = false;
+    let scrollSettleTimer = 0;
+
+    track.addEventListener('scroll', () => {
+        window.clearTimeout(scrollSettleTimer);
+        scrollSettleTimer = window.setTimeout(updateControls, 120);
+
+        if (!isProgressFrameQueued) {
+            isProgressFrameQueued = true;
+            window.requestAnimationFrame(() => {
+                updateControls();
+                isProgressFrameQueued = false;
+            });
+        }
+    }, { passive: true });
+
+    track.addEventListener('scrollend', updateControls);
+    window.addEventListener('resize', updateControls);
+    updateControls();
+}
+
+document.querySelectorAll('[data-slider]').forEach((slider) => {
+    if (slider instanceof HTMLElement) {
+        initialiseSlider(slider);
+    }
+});
+
+document.querySelectorAll('[data-scrollspy]').forEach((navigation) => {
+    const currentValue = navigation.getAttribute('data-scrollspy') || 'true';
+    const links = Array.from(navigation.querySelectorAll('a[href*="#"]'));
+    const linkBySectionId = new Map();
+
+    links.forEach((link) => {
+        const url = new URL(link.href, window.location.href);
+
+        if (url.pathname === window.location.pathname && url.hash.length > 1) {
+            linkBySectionId.set(decodeURIComponent(url.hash.slice(1)), link);
+        }
+    });
+
+    if (linkBySectionId.size === 0 || !('IntersectionObserver' in window)) {
+        return;
+    }
+
+    const setCurrent = (id) => {
+        links.forEach((link) => link.removeAttribute('aria-current'));
+        linkBySectionId.get(id)?.setAttribute('aria-current', currentValue);
+    };
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                setCurrent(entry.target.id);
+            }
+        });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+
+    linkBySectionId.forEach((_link, id) => {
+        const section = document.getElementById(id);
+
+        if (section) {
+            sectionObserver.observe(section);
+        }
+    });
+});
+
+const heroVideoSection = document.querySelector('[data-hero-video]');
+const heroVideo = heroVideoSection?.querySelector('video');
+
+if (heroVideoSection instanceof HTMLElement && heroVideo instanceof HTMLVideoElement) {
+    const revealHeroVideoNext = () => {
+        heroVideoSection.classList.add('is-ended');
+    };
+
+    heroVideo.addEventListener('ended', revealHeroVideoNext, { once: true });
+    heroVideo.addEventListener('error', revealHeroVideoNext, { once: true });
+    heroVideo.querySelectorAll('source').forEach((source) => {
+        source.addEventListener('error', revealHeroVideoNext, { once: true });
+    });
+
+    if (heroVideo.ended) {
+        revealHeroVideoNext();
+    } else {
+        heroVideo.play()?.catch(revealHeroVideoNext);
+    }
+}
+
+const heroIntro = document.getElementById('hero-intro');
+
+if (heroIntro && 'IntersectionObserver' in window) {
+    const heroIntroObserver = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+            heroIntro.classList.add('is-in-view');
+            heroIntroObserver.disconnect();
+        }
+    }, { threshold: 0.2 });
+
+    heroIntroObserver.observe(heroIntro);
+} else {
+    heroIntro?.classList.add('is-in-view');
+}
+
+const homeSectionIds = new Set(Array.from(document.querySelectorAll('.home-page > [id]'), (section) => section.id));
+
+if (homeSectionIds.size > 0) {
+    const currentSectionHash = () => decodeURIComponent(window.location.hash.slice(1));
+
+    const clearSectionHash = () => {
+        if (homeSectionIds.has(currentSectionHash())) {
+            window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+        }
+    };
+
+    if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+    }
+
+    if (document.readyState === 'complete') {
+        clearSectionHash();
+    } else {
+        window.addEventListener('load', clearSectionHash, { once: true });
+    }
+
+    document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        const link = event.target instanceof Element ? event.target.closest('a[href*="#"]') : null;
+
+        if (!(link instanceof HTMLAnchorElement)) {
+            return;
+        }
+
+        const url = new URL(link.href, window.location.href);
+        const sectionId = decodeURIComponent(url.hash.slice(1));
+        const section = homeSectionIds.has(sectionId) ? document.getElementById(sectionId) : null;
+
+        if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || !section) {
+            return;
+        }
+
+        event.preventDefault();
+        section.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+        clearSectionHash();
+
+        if (!section.hasAttribute('tabindex')) {
+            section.setAttribute('tabindex', '-1');
+        }
+
+        section.focus({ preventScroll: true });
+    });
+}
+
+document.querySelectorAll('[data-select-service]').forEach((link) => {
+    link.addEventListener('click', () => {
+        const serviceSelect = document.getElementById('contact-service');
+
+        if (serviceSelect instanceof HTMLSelectElement) {
+            serviceSelect.value = link.getAttribute('data-select-service') ?? '';
+            serviceSelect.dispatchEvent(new Event('change'));
+        }
+    });
+});
+
+const contactSection = document.getElementById('contact');
+
+if (contactSection && !window.location.hash && contactSection.querySelector('.form-alert, .form-field__error')) {
+    contactSection.scrollIntoView({ block: 'start' });
+}
+
+const whatsappFloat = document.querySelector('.whatsapp-float');
+const whatsappAvoidTargets = document.querySelectorAll('.quotation-form__submit');
+
+if (whatsappFloat && whatsappAvoidTargets.length && 'IntersectionObserver' in window) {
+    const visibleAvoidTargets = new Set();
+    const avoidObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                visibleAvoidTargets.add(entry.target);
+            } else {
+                visibleAvoidTargets.delete(entry.target);
+            }
+        });
+
+        whatsappFloat.classList.toggle('is-tucked', visibleAvoidTargets.size > 0);
+    });
+
+    whatsappAvoidTargets.forEach((target) => avoidObserver.observe(target));
+}
+
+function initialiseJourney(journey) {
+    const track = journey.querySelector('.ops-journey__track');
+    const steps = Array.from(journey.querySelectorAll('[data-journey-step]'));
+    const nodes = steps.map((step) => step.querySelector('.journey-step__node'));
+    const currentStepLabel = journey.querySelector('[data-journey-current]');
+
+    if (!(track instanceof HTMLElement) || steps.length === 0 || nodes.some((node) => !(node instanceof HTMLElement))) {
+        return;
+    }
+
+    const verticalLayout = window.matchMedia('(max-width: 991.98px)');
+    const clamp = (value) => Math.min(1, Math.max(0, value));
+    let isVertical = false;
+    let nodeCentres = [];
+    let activeIndex = -1;
+    let isFrameQueued = false;
+    let lastScrollY = window.scrollY;
+    let movingTimer = 0;
+
+    const measure = () => {
+        isVertical = verticalLayout.matches;
+
+        nodeCentres = nodes.map((node, index) => {
+            const step = steps[index];
+
+            return isVertical
+                ? step.offsetTop + node.offsetTop + node.offsetHeight / 2
+                : step.offsetLeft + node.offsetLeft + node.offsetWidth / 2;
+        });
+
+        const firstNode = nodes[0];
+        const crossAxis = isVertical
+            ? steps[0].offsetLeft + firstNode.offsetLeft + firstNode.offsetWidth / 2
+            : steps[0].offsetTop + firstNode.offsetTop + firstNode.offsetHeight / 2;
+
+        track.style.setProperty('--route-start', `${nodeCentres[0]}px`);
+        track.style.setProperty('--route-length', `${nodeCentres[nodeCentres.length - 1] - nodeCentres[0]}px`);
+        track.style.setProperty('--route-cross', `${crossAxis}px`);
+    };
+
+    const getScrollProgress = () => {
+        const trackTop = track.getBoundingClientRect().top;
+        const viewportHeight = window.innerHeight;
+
+        if (isVertical) {
+            const readingLine = viewportHeight * 0.55;
+            const routeStart = trackTop + nodeCentres[0];
+            const routeEnd = trackTop + nodeCentres[nodeCentres.length - 1];
+
+            return clamp((readingLine - routeStart) / Math.max(routeEnd - routeStart, 1));
+        }
+
+        const startLine = viewportHeight * 0.85;
+        const endLine = viewportHeight * 0.35;
+
+        return clamp((startLine - trackTop) / (startLine - endLine));
+    };
+
+    const setActiveStep = (index) => {
+        if (index === activeIndex) {
+            return;
+        }
+
+        activeIndex = index;
+
+        steps.forEach((step, stepIndex) => {
+            step.classList.toggle('is-active', stepIndex === index);
+            step.classList.toggle('is-reached', stepIndex <= index);
+        });
+
+        if (currentStepLabel) {
+            currentStepLabel.textContent = String(index + 1).padStart(2, '0');
+        }
+    };
+
+    const update = () => {
+        isFrameQueued = false;
+
+        const routeLength = nodeCentres[nodeCentres.length - 1] - nodeCentres[0];
+        const truckPosition = nodeCentres[0] + getScrollProgress() * routeLength;
+        let reachedIndex = 0;
+
+        nodeCentres.forEach((centre, index) => {
+            if (truckPosition >= centre - 2) {
+                reachedIndex = index;
+            }
+        });
+
+        const shownOffset = prefersReducedMotion ? nodeCentres[reachedIndex] - nodeCentres[0] : truckPosition - nodeCentres[0];
+        const shownProgress = routeLength > 0 ? shownOffset / routeLength : 1;
+
+        journey.style.setProperty('--journey-progress', shownProgress.toFixed(4));
+        track.style.setProperty('--truck-offset', `${shownOffset.toFixed(1)}px`);
+        setActiveStep(reachedIndex);
+    };
+
+    const requestUpdate = () => {
+        if (!isFrameQueued) {
+            isFrameQueued = true;
+            window.requestAnimationFrame(update);
+        }
+    };
+
+    const remeasure = () => {
+        measure();
+        requestUpdate();
+    };
+
+    const onScroll = () => {
+        if (!prefersReducedMotion) {
+            const scrollY = window.scrollY;
+
+            if (scrollY !== lastScrollY) {
+                journey.classList.toggle('is-reversing', scrollY < lastScrollY);
+                lastScrollY = scrollY;
+            }
+
+            journey.classList.add('is-moving');
+            window.clearTimeout(movingTimer);
+            movingTimer = window.setTimeout(() => journey.classList.remove('is-moving'), 180);
+        }
+
+        requestUpdate();
+    };
+
+    journey.classList.add('is-enhanced');
+    measure();
+    update();
+
+    if ('IntersectionObserver' in window && !prefersReducedMotion) {
+        const stepObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+
+                const step = entry.target;
+                step.classList.add('is-visible');
+                stepObserver.unobserve(step);
+                window.setTimeout(() => step.classList.add('is-revealed'), 1500);
+            });
+        }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+
+        steps.forEach((step) => stepObserver.observe(step));
+    } else {
+        journey.classList.add('is-in-view');
+        steps.forEach((step) => step.classList.add('is-visible', 'is-revealed'));
+    }
+
+    if ('IntersectionObserver' in window) {
+        const journeyObserver = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+                journey.classList.add('is-in-view');
+                lastScrollY = window.scrollY;
+                window.addEventListener('scroll', onScroll, { passive: true });
+                requestUpdate();
+            } else {
+                window.removeEventListener('scroll', onScroll);
+                journey.classList.remove('is-moving');
+            }
+        }, { rootMargin: '10% 0px' });
+
+        journeyObserver.observe(journey);
+    } else {
+        window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(remeasure).observe(track);
+    } else {
+        window.addEventListener('resize', remeasure);
+    }
+
+    verticalLayout.addEventListener('change', remeasure);
+}
+
+document.querySelectorAll('[data-journey]').forEach((journey) => {
+    if (journey instanceof HTMLElement) {
+        initialiseJourney(journey);
+    }
+});
