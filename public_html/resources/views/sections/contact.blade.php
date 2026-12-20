@@ -70,7 +70,7 @@
                 @endforeach
             </div>
 
-            <x-social-links class="contact-information__socials" />
+            <x-social-links class="contact-information__socials" :whatsapp="true" />
         </div>
 
         <section class="quotation-card" id="quote" aria-labelledby="quotation-title">

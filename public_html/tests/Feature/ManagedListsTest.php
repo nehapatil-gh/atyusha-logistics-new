@@ -266,6 +266,7 @@ class ManagedListsTest extends TestCase
         $this->assertStringContainsString('<ul class="contact-information__socials" aria-label="Social media">', $contact);
         $this->assertStringContainsString('href="https://www.instagram.com/vakratundtransport2791/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"', $contact);
         $this->assertStringContainsString('href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"', $contact);
+        $this->assertStringContainsString('href="https://wa.me/919850352058" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"', $contact);
 
         $this->actingAs(User::factory()->admin()->create())
             ->put('/admin/content/contact', ['content' => ['facebook_url' => 'https://www.facebook.com/atyushalogistics']])
