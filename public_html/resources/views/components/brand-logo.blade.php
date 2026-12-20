@@ -2,8 +2,7 @@
 
 @php
     $logoImage = \App\Models\SiteContent::text('general.logo_image');
-    $logoSize = is_file(public_path($logoImage)) ? getimagesize(public_path($logoImage)) : false;
-    [$logoWidth, $logoHeight] = $logoSize ?: [200, 183];
+    [$logoWidth, $logoHeight] = \App\Models\StoredImage::dimensions($logoImage) ?? [200, 183];
 @endphp
 
 <span {{ $attributes->merge(['class' => 'brand-logo brand-logo--'.$tone]) }}>

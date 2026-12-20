@@ -173,8 +173,7 @@ class ContactPageTest extends TestCase
         $this->assertStringNotContainsString('>Socials</h2>', $footer);
         $this->assertStringContainsString('href="https://www.instagram.com/vakratundtransport2791/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"', $brandColumn);
         $this->assertStringContainsString('href="https://wa.me/919850352058" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"', $brandColumn);
-        $this->assertStringContainsString('href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"', $brandColumn);
-        $this->assertLessThan(strpos($brandColumn, 'aria-label="Facebook"'), strpos($brandColumn, 'aria-label="WhatsApp"'));
+        $this->assertStringNotContainsString('aria-label="Facebook"', $brandColumn);
         $this->assertStringNotContainsString('<span>Instagram</span>', $footer);
         $this->assertStringNotContainsString('<span>WhatsApp</span>', $footer);
 

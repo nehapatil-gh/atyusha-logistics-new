@@ -774,6 +774,10 @@ const heroVideoSection = document.querySelector('[data-hero-video]');
 const heroVideo = heroVideoSection?.querySelector('video');
 
 if (heroVideoSection instanceof HTMLElement && heroVideo instanceof HTMLVideoElement) {
+    heroVideo.defaultMuted = true;
+    heroVideo.muted = true;
+    heroVideo.volume = 0;
+
     const revealHeroVideoNext = () => {
         heroVideoSection.classList.add('is-ended');
     };

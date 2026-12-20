@@ -2,14 +2,17 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\ServicesController;
+use App\Models\Service;
 use App\Providers\AppServiceProvider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class SinglePageSectionsTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_homepage_renders_every_section_in_navigation_order(): void
     {
         $response = $this->get('/')->assertOk()->assertViewIs('pages.home');
@@ -53,16 +56,16 @@ class SinglePageSectionsTest extends TestCase
         $response = $this->get('/')->assertOk();
         $content = $response->getContent();
 
-        foreach (ServicesController::services() as $service) {
-            $this->assertFileExists(public_path($service['image']));
-            $this->assertFileExists(public_path(str_replace('.webp', '-960.webp', $service['image'])));
+        foreach (Service::forWebsite() as $service) {
+            $this->assertFileExists(public_path($service->image_path));
+            $this->assertFileExists(public_path($service->smallImagePath()));
 
             $response
-                ->assertSee('src="'.asset($service['image']).'"', false)
-                ->assertSee('<li class="svc-slide" id="'.$service['slug'].'">', false)
-                ->assertSee('href="#'.$service['slug'].'" data-slider-tab', false)
-                ->assertSee('data-select-service="'.e($service['title']).'"', false)
-                ->assertSee($service['description']);
+                ->assertSee('src="'.asset($service->image_path).'"', false)
+                ->assertSee('<li class="svc-slide" id="'.$service->slug.'">', false)
+                ->assertSee('href="#'.$service->slug.'" data-slider-tab', false)
+                ->assertSee('data-select-service="'.e($service->title).'"', false)
+                ->assertSee($service->description);
         }
 
         $this->assertSame(6, substr_count($content, '<li class="svc-slide"'));

@@ -11,6 +11,8 @@
 | a saved value is cleared, so the website never shows an empty space.
 |
 | Field types: text (default), textarea, email, url and image.
+| Services, clients, phone numbers, emails and offices are database records
+| managed in their own admin pages.
 |
 */
 
@@ -18,14 +20,25 @@ return [
 
     'general' => [
         'title' => 'Site & branding',
-        'description' => 'Company name, logo and the text search engines show.',
+        'description' => 'Company name and logo.',
         'fields' => [
             'site_name' => ['label' => 'Company name', 'default' => 'ATYUSHA LOGISTICS LLP'],
             'logo_image' => ['label' => 'Logo mark', 'type' => 'image', 'default' => 'images/icons/atyusha-mark.png'],
             'logo_name' => ['label' => 'Logo name', 'default' => 'ATYUSHA'],
             'logo_tagline' => ['label' => 'Logo tagline', 'default' => 'Logistics LLP'],
+        ],
+    ],
+
+    'seo' => [
+        'title' => 'SEO & sharing',
+        'description' => 'How the homepage appears in search results and when its link is shared. The other page addresses (/about, /services, /fleet, /clients, /contact) open the matching homepage section.',
+        'fields' => [
             'meta_title' => ['label' => 'Browser tab and search result title', 'default' => 'Logistics & Transport Company in Pune | Atyusha Logistics'],
             'meta_description' => ['label' => 'Search result description', 'type' => 'textarea', 'default' => 'Pune logistics and transport company since 2015. FTL, PTL, industrial and commercial road freight services across Maharashtra and India. Request a quote.'],
+            'meta_keywords' => ['label' => 'Search keywords, separated by commas', 'type' => 'textarea', 'default' => 'logistics company in Pune, transport company in Pune, FTL transport, PTL transport, road freight Maharashtra, Ranjangaon logistics'],
+            'og_title' => ['label' => 'Title when the link is shared', 'default' => 'Atyusha Logistics | Road Freight & Transport from Pune'],
+            'og_description' => ['label' => 'Description when the link is shared', 'type' => 'textarea', 'default' => 'FTL, PTL, primary and secondary transportation, last-mile delivery and reverse logistics from Ranjangaon Ganpati, Pune, since 2015.'],
+            'og_image' => ['label' => 'Image when the link is shared (1200 × 630 works best)', 'type' => 'image', 'default' => 'images/atyusha-branded/hero-truck-poster.webp'],
         ],
     ],
 
@@ -105,67 +118,13 @@ return [
 
     'services' => [
         'title' => 'Services',
-        'description' => 'The services slider. Service names are also the choices in the quotation form.',
+        'description' => 'The heading of the services slider. Add, edit, hide and reorder the services themselves under Services.',
         'fields' => [
             'eyebrow' => ['label' => 'Small heading', 'default' => 'Freight transportation services'],
             'title' => ['label' => 'Heading', 'default' => 'Road transport services for'],
             'title_accent' => ['label' => 'Heading (orange part)', 'default' => 'every load size'],
             'intro' => ['label' => 'Introduction', 'type' => 'textarea', 'default' => 'From full truck load and part truck load transport to primary, secondary and last-mile movement, we plan industrial and commercial goods transportation around your supply chain.'],
             'vehicles_label' => ['label' => 'Vehicles label on every service', 'default' => 'Typical vehicles'],
-
-            'service_1_title' => ['label' => 'Service 1 name', 'default' => 'Full Truck Load (FTL)'],
-            'service_1_tag' => ['label' => 'Service 1 tag', 'default' => 'Dedicated vehicle'],
-            'service_1_description' => ['label' => 'Service 1 description', 'type' => 'textarea', 'default' => 'Full truck load transportation across India with a dedicated vehicle for your consignment, moving bulk industrial and commercial cargo point to point on a single schedule.'],
-            'service_1_point_1' => ['label' => 'Service 1 point 1', 'default' => 'One vehicle dedicated to your consignment'],
-            'service_1_point_2' => ['label' => 'Service 1 point 2', 'default' => 'Point-to-point movement on a single schedule'],
-            'service_1_point_3' => ['label' => 'Service 1 point 3', 'default' => 'Bulk industrial and commercial cargo'],
-            'service_1_vehicles' => ['label' => 'Service 1 vehicles', 'default' => '22 FT vehicles, container trucks'],
-            'service_1_cta' => ['label' => 'Service 1 link', 'default' => 'Request an FTL quote'],
-
-            'service_2_title' => ['label' => 'Service 2 name', 'default' => 'Part Truck Load (PTL)'],
-            'service_2_tag' => ['label' => 'Service 2 tag', 'default' => 'Shared capacity'],
-            'service_2_description' => ['label' => 'Service 2 description', 'type' => 'textarea', 'default' => 'Part truck load services for smaller consignments, consolidated with compatible loads on shared routes so your goods move without waiting to fill a full truck.'],
-            'service_2_point_1' => ['label' => 'Service 2 point 1', 'default' => 'Pay for the space your consignment needs'],
-            'service_2_point_2' => ['label' => 'Service 2 point 2', 'default' => 'Consolidated with compatible loads on shared routes'],
-            'service_2_point_3' => ['label' => 'Service 2 point 3', 'default' => 'No waiting to fill a full truck'],
-            'service_2_vehicles' => ['label' => 'Service 2 vehicles', 'default' => 'Tata 407, Tata 709 / 909'],
-            'service_2_cta' => ['label' => 'Service 2 link', 'default' => 'Request a PTL quote'],
-
-            'service_3_title' => ['label' => 'Service 3 name', 'default' => 'Primary Transportation'],
-            'service_3_tag' => ['label' => 'Service 3 tag', 'default' => 'Plant to warehouse'],
-            'service_3_description' => ['label' => 'Service 3 description', 'type' => 'textarea', 'default' => 'Primary freight transportation from manufacturing plants and suppliers to warehouses and depots, planned around your production schedules and route requirements.'],
-            'service_3_point_1' => ['label' => 'Service 3 point 1', 'default' => 'Plant and supplier to warehouse or depot'],
-            'service_3_point_2' => ['label' => 'Service 3 point 2', 'default' => 'Planned around production schedules'],
-            'service_3_point_3' => ['label' => 'Service 3 point 3', 'default' => 'Vehicles matched to route and cargo'],
-            'service_3_vehicles' => ['label' => 'Service 3 vehicles', 'default' => '22 FT vehicles, container trucks'],
-            'service_3_cta' => ['label' => 'Service 3 link', 'default' => 'Plan primary movement'],
-
-            'service_4_title' => ['label' => 'Service 4 name', 'default' => 'Secondary Distribution'],
-            'service_4_tag' => ['label' => 'Service 4 tag', 'default' => 'Depot to market'],
-            'service_4_description' => ['label' => 'Service 4 description', 'type' => 'textarea', 'default' => 'Secondary distribution logistics that move goods from warehouses and depots onward to distributors, dealers and regional markets, coordinated with your team.'],
-            'service_4_point_1' => ['label' => 'Service 4 point 1', 'default' => 'Warehouse and depot to distributors and dealers'],
-            'service_4_point_2' => ['label' => 'Service 4 point 2', 'default' => 'Regional market coverage across Maharashtra and India'],
-            'service_4_point_3' => ['label' => 'Service 4 point 3', 'default' => 'Dispatch coordinated with your team'],
-            'service_4_vehicles' => ['label' => 'Service 4 vehicles', 'default' => 'Tata 407, Tata 709 / 909'],
-            'service_4_cta' => ['label' => 'Service 4 link', 'default' => 'Plan distribution'],
-
-            'service_5_title' => ['label' => 'Service 5 name', 'default' => 'Last-Mile Delivery'],
-            'service_5_tag' => ['label' => 'Service 5 tag', 'default' => 'Final delivery'],
-            'service_5_description' => ['label' => 'Service 5 description', 'type' => 'textarea', 'default' => 'Last mile delivery services using light commercial vehicles such as the Tata Ace, taking goods to the business or customer address with POD captured at delivery.'],
-            'service_5_point_1' => ['label' => 'Service 5 point 1', 'default' => 'Light commercial vehicles such as the Tata Ace'],
-            'service_5_point_2' => ['label' => 'Service 5 point 2', 'default' => 'Delivery to the business or customer address'],
-            'service_5_point_3' => ['label' => 'Service 5 point 3', 'default' => 'POD captured at delivery'],
-            'service_5_vehicles' => ['label' => 'Service 5 vehicles', 'default' => 'Tata Ace'],
-            'service_5_cta' => ['label' => 'Service 5 link', 'default' => 'Request last-mile delivery'],
-
-            'service_6_title' => ['label' => 'Service 6 name', 'default' => 'Reverse Logistics'],
-            'service_6_tag' => ['label' => 'Service 6 tag', 'default' => 'Returns and recovery'],
-            'service_6_description' => ['label' => 'Service 6 description', 'type' => 'textarea', 'default' => 'Reverse logistics services for returned goods, packaging and materials, collected from the market and moved back to your warehouse or plant.'],
-            'service_6_point_1' => ['label' => 'Service 6 point 1', 'default' => 'Returned goods, packaging and materials'],
-            'service_6_point_2' => ['label' => 'Service 6 point 2', 'default' => 'Collected from the market'],
-            'service_6_point_3' => ['label' => 'Service 6 point 3', 'default' => 'Moved back to your warehouse or plant'],
-            'service_6_vehicles' => ['label' => 'Service 6 vehicles', 'default' => 'Matched to the return volume'],
-            'service_6_cta' => ['label' => 'Service 6 link', 'default' => 'Plan reverse logistics'],
         ],
     ],
 
@@ -251,7 +210,7 @@ return [
 
     'contact' => [
         'title' => 'Contact details',
-        'description' => 'Phone numbers, email, address and social links, shown in the Contact section and the footer.',
+        'description' => 'Contact section headings and social media links. Add or edit phone numbers, emails and offices under Phones & emails and Offices.',
         'fields' => [
             'eyebrow' => ['label' => 'Small heading', 'default' => 'Contact'],
             'title' => ['label' => 'Heading', 'default' => 'Let’s get your cargo'],
@@ -259,18 +218,10 @@ return [
             'intro' => ['label' => 'Introduction', 'default' => 'Share your requirements and our team will get back to you.'],
             'info_eyebrow' => ['label' => 'Contact card small heading', 'default' => 'GET IN TOUCH'],
             'info_title' => ['label' => 'Contact card heading', 'default' => 'Talk logistics with our team.'],
-            'phone_heading' => ['label' => 'Phone heading', 'default' => 'Phone'],
-            'phone_1' => ['label' => 'Phone number 1', 'default' => '+91 98503 52058'],
-            'phone_2' => ['label' => 'Phone number 2', 'default' => '+91 91723 89232'],
-            'phone_3' => ['label' => 'Phone number 3', 'default' => '+91 97024 74847'],
-            'email_heading' => ['label' => 'Email heading', 'default' => 'Email'],
-            'email' => ['label' => 'Email address', 'type' => 'email', 'default' => 'atyushalogistics@gmail.com'],
-            'office_heading' => ['label' => 'Office heading', 'default' => 'Office'],
-            'address' => ['label' => 'Office address', 'type' => 'textarea', 'default' => 'Office No. 39, Mahaganapati Vyapar Sankul, Ranjangaon Ganpati, Pune, Maharashtra – 412209, India'],
-            'social_heading' => ['label' => 'Social heading', 'default' => 'Social'],
-            'instagram_label' => ['label' => 'Instagram link text', 'default' => 'Instagram'],
+            'phone_heading' => ['label' => 'Heading above a phone number without a label', 'default' => 'Phone'],
+            'email_heading' => ['label' => 'Heading above an email address without a label', 'default' => 'Email'],
             'instagram_url' => ['label' => 'Instagram profile address', 'type' => 'url', 'default' => 'https://www.instagram.com/vakratundtransport2791/'],
-            'facebook_url' => ['label' => 'Facebook page address (replace the placeholder with your page)', 'type' => 'url', 'default' => 'https://www.facebook.com/'],
+            'facebook_url' => ['label' => 'Facebook page address (the icon shows once it is set)', 'type' => 'url', 'default' => ''],
             'whatsapp_label' => ['label' => 'Floating WhatsApp button', 'default' => 'Chat on WhatsApp'],
         ],
     ],

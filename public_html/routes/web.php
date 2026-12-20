@@ -2,10 +2,15 @@
 
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\ClientController;
+use App\Http\Controllers\Admin\ContactChannelController;
 use App\Http\Controllers\Admin\ContentController;
+use App\Http\Controllers\Admin\OfficeController;
 use App\Http\Controllers\Admin\PasswordResetController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\NewsletterController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +24,7 @@ foreach (['about' => 'about', 'services' => 'services', 'fleet' => 'fleet', 'cli
 Route::post('/contact/submit', [ContactController::class, 'store'])->name('contact.submit');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.legacy.submit');
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
+Route::get('/media/{storedImage}', [MediaController::class, 'show'])->whereNumber('storedImage')->name('media.show');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
@@ -39,5 +45,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::resource('users', AdminUserController::class)->except('show');
+
+        foreach (['services' => ServiceController::class, 'clients' => ClientController::class, 'contacts' => ContactChannelController::class, 'offices' => OfficeController::class] as $list => $controller) {
+            Route::put('/'.$list.'/order', [$controller, 'reorder'])->name($list.'.reorder');
+            Route::patch('/'.$list.'/{record}/visibility', [$controller, 'visibility'])->whereNumber('record')->name($list.'.visibility');
+            Route::resource($list, $controller)->except('show')->parameters([$list => 'record'])->whereNumber('record');
+        }
     });
 });

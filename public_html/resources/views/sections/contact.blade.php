@@ -9,63 +9,68 @@
             <p class="eyebrow">@content('contact.info_eyebrow')</p>
             <h2>@content('contact.info_title')</h2>
 
+            @php
+                $contactPhones = \App\Models\ContactChannel::forWebsite('phone');
+                $contactEmails = \App\Models\ContactChannel::forWebsite('email');
+                $contactOffices = \App\Models\Office::forWebsite();
+            @endphp
+
             <div class="contact-information__groups">
-                <section class="contact-detail" aria-labelledby="contact-phone-heading">
-                    <span class="contact-detail__icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M7.2 3.8 4.5 5.2c-.8.4-1.1 1.4-.8 2.2 2.1 5.6 6.5 10 12.1 12.1.8.3 1.8 0 2.2-.8l1.4-2.7-4.1-2-1.6 2c-2.6-1.2-4.7-3.3-5.9-5.9l2-1.6-2-4.1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </span>
-                    <div>
-                        <h3 id="contact-phone-heading">@content('contact.phone_heading')</h3>
-                        <ul>
-                            @foreach (['contact.phone_1', 'contact.phone_2', 'contact.phone_3'] as $phoneKey)
-                                @php($phone = \App\Models\SiteContent::text($phoneKey))
-                                <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">{{ $phone }}</a></li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </section>
+                @foreach ($contactPhones as $phone)
+                    <section class="contact-detail" aria-labelledby="contact-phone-{{ $phone->id }}-heading">
+                        <span class="contact-detail__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M7.2 3.8 4.5 5.2c-.8.4-1.1 1.4-.8 2.2 2.1 5.6 6.5 10 12.1 12.1.8.3 1.8 0 2.2-.8l1.4-2.7-4.1-2-1.6 2c-2.6-1.2-4.7-3.3-5.9-5.9l2-1.6-2-4.1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 id="contact-phone-{{ $phone->id }}-heading">{{ $phone->label ?: \App\Models\SiteContent::text('contact.phone_heading') }}</h3>
+                            <a href="{{ $phone->href() }}">{{ $phone->value }}</a>
+                        </div>
+                    </section>
+                @endforeach
 
-                <section class="contact-detail" aria-labelledby="contact-email-heading">
-                    <span class="contact-detail__icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </span>
-                    <div>
-                        <h3 id="contact-email-heading">@content('contact.email_heading')</h3>
-                        <a href="mailto:@content('contact.email')">@content('contact.email')</a>
-                    </div>
-                </section>
+                @foreach ($contactEmails as $email)
+                    <section class="contact-detail" aria-labelledby="contact-email-{{ $email->id }}-heading">
+                        <span class="contact-detail__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 id="contact-email-{{ $email->id }}-heading">{{ $email->label ?: \App\Models\SiteContent::text('contact.email_heading') }}</h3>
+                            <a href="{{ $email->href() }}">{{ $email->value }}</a>
+                        </div>
+                    </section>
+                @endforeach
 
-                <section class="contact-detail" aria-labelledby="contact-office-heading">
-                    <span class="contact-detail__icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M19 10.1c0 5-7 10.2-7 10.2S5 15.1 5 10.1a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.6" />
-                            <circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6" />
-                        </svg>
-                    </span>
-                    <div>
-                        <h3 id="contact-office-heading">@content('contact.office_heading')</h3>
-                        <p>@content('contact.address')</p>
-                    </div>
-                </section>
-
-                <section class="contact-detail" aria-labelledby="contact-social-heading">
-                    <span class="contact-detail__icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.7" />
-                            <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7" />
-                            <circle cx="17.5" cy="6.8" r="1" fill="currentColor" />
-                        </svg>
-                    </span>
-                    <div>
-                        <h3 id="contact-social-heading">@content('contact.social_heading')</h3>
-                        <a href="@content('contact.instagram_url')" target="_blank" rel="noopener noreferrer">@content('contact.instagram_label')</a>
-                    </div>
-                </section>
+                @foreach ($contactOffices as $office)
+                    <section class="contact-detail" aria-labelledby="contact-office-{{ $office->id }}-heading">
+                        <span class="contact-detail__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M19 10.1c0 5-7 10.2-7 10.2S5 15.1 5 10.1a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.6" />
+                                <circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6" />
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 id="contact-office-{{ $office->id }}-heading">{{ $office->name }}</h3>
+                            <p>{{ $office->address }}</p>
+                            @if ($office->phone || $office->email)
+                                <ul>
+                                    @if ($office->phone)
+                                        <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $office->phone) }}">{{ $office->phone }}</a></li>
+                                    @endif
+                                    @if ($office->email)
+                                        <li><a href="mailto:{{ $office->email }}">{{ $office->email }}</a></li>
+                                    @endif
+                                </ul>
+                            @endif
+                        </div>
+                    </section>
+                @endforeach
             </div>
+
+            <x-social-links class="contact-information__socials" />
         </div>
 
         <section class="quotation-card" id="quote" aria-labelledby="quotation-title">

@@ -11,6 +11,10 @@
             <nav aria-label="Admin">
                 <ul class="admin-nav">
                     <li><a href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>Dashboard</a></li>
+                    <li class="admin-nav__label" aria-hidden="true">Website lists</li>
+                    @foreach (['services' => 'Services', 'clients' => 'Clients', 'contacts' => 'Phones & emails', 'offices' => 'Offices'] as $list => $listTitle)
+                        <li><a href="{{ route('admin.'.$list.'.index') }}" @if (request()->routeIs('admin.'.$list.'.*')) aria-current="page" @endif>{{ $listTitle }}</a></li>
+                    @endforeach
                     <li class="admin-nav__label" aria-hidden="true">Website content</li>
                     @foreach (config('site-content') as $name => $navSection)
                         <li><a href="{{ route('admin.content.edit', $name) }}" @if (request()->route('section') === $name) aria-current="page" @endif>{{ $navSection['title'] }}</a></li>

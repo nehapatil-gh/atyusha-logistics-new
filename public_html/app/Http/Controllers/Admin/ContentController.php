@@ -3,20 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Client;
+use App\Models\ContactChannel;
+use App\Models\Office;
+use App\Models\Service;
 use App\Models\SiteContent;
+use App\Models\StoredImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ContentController extends Controller
 {
-    /**
-     * Where uploaded images are stored, relative to the public folder.
-     */
-    private const UPLOAD_DIRECTORY = 'uploads/site';
-
     public function index(): View
     {
         $savedValues = SiteContent::savedValues();
@@ -28,7 +27,14 @@ class ContentController extends Controller
             'changedCount' => collect($section['fields'])->keys()->filter(fn (string $field): bool => filled($savedValues[$name.'.'.$field] ?? null))->count(),
         ]);
 
-        return view('admin.dashboard', ['sections' => $sections]);
+        $lists = [
+            'services' => ['title' => 'Services', 'description' => 'Add, edit, hide and reorder the services slider.', 'count' => Service::query()->count(), 'hidden' => Service::query()->where('is_visible', false)->count()],
+            'clients' => ['title' => 'Clients', 'description' => 'Client names and logos in the partner carousel.', 'count' => Client::query()->count(), 'hidden' => Client::query()->where('is_visible', false)->count()],
+            'contacts' => ['title' => 'Phones & emails', 'description' => 'Phone numbers and email addresses in the Contact section and footer.', 'count' => ContactChannel::query()->count(), 'hidden' => ContactChannel::query()->where('is_visible', false)->count()],
+            'offices' => ['title' => 'Offices', 'description' => 'Office names, addresses and contact details.', 'count' => Office::query()->count(), 'hidden' => Office::query()->where('is_visible', false)->count()],
+        ];
+
+        return view('admin.dashboard', ['sections' => $sections, 'lists' => $lists]);
     }
 
     public function edit(string $section): View
@@ -106,22 +112,25 @@ class ContentController extends Controller
 
     /**
      * The image path to store: a new upload, nothing when reset to the default, or the current image.
+     * Uploads are kept in the database so they survive deploys; a replaced upload is deleted.
      */
     private function imageValue(Request $request, string $name, string $key): ?string
     {
+        $currentValue = SiteContent::savedValues()[$key] ?? null;
         $upload = $request->file('content.'.$name);
 
         if ($upload instanceof UploadedFile) {
-            $fileName = Str::random(40).'.'.$upload->extension();
-            $upload->move(public_path(self::UPLOAD_DIRECTORY), $fileName);
+            StoredImage::deleteForPath($currentValue);
 
-            return self::UPLOAD_DIRECTORY.'/'.$fileName;
+            return StoredImage::fromUpload($upload)->path();
         }
 
         if ($request->boolean('reset.'.$name)) {
+            StoredImage::deleteForPath($currentValue);
+
             return null;
         }
 
-        return SiteContent::savedValues()[$key] ?? null;
+        return $currentValue;
     }
 }

@@ -22,13 +22,19 @@ class SiteContent extends Model
     private const SAVED_VALUES_BINDING = 'site-content.saved-values';
 
     /**
-     * The text to show for a field, such as "hero.title".
+     * The text to show for a field, such as "hero.title". An image whose upload
+     * no longer exists shows the default image instead of a broken one.
      */
     public static function text(string $key): string
     {
+        $field = static::field($key);
         $savedValue = static::savedValues()[$key] ?? null;
 
-        return filled($savedValue) ? $savedValue : (string) static::field($key)['default'];
+        if (($field['type'] ?? 'text') === 'image' && filled($savedValue) && ! StoredImage::exists($savedValue)) {
+            $savedValue = null;
+        }
+
+        return filled($savedValue) ? $savedValue : (string) $field['default'];
     }
 
     /**

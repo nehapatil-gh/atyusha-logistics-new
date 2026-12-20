@@ -26,6 +26,8 @@
         .btn-admin { --bs-btn-color: #fff; --bs-btn-bg: var(--admin-accent); --bs-btn-border-color: var(--admin-accent); --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--admin-accent-dark); --bs-btn-hover-border-color: var(--admin-accent-dark); --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--admin-accent-dark); --bs-btn-active-border-color: var(--admin-accent-dark); --bs-btn-disabled-bg: var(--admin-accent); --bs-btn-disabled-border-color: var(--admin-accent); }
         .form-control:focus { border-color: var(--admin-accent); box-shadow: 0 0 0 .2rem rgba(242, 106, 54, .2); }
         .admin-save-bar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--admin-line); border-radius: .85rem; background: rgba(255, 255, 255, .96); box-shadow: 0 -6px 18px rgba(12, 29, 51, .06); }
+        .admin-drag-handle { color: #8a97a8; cursor: grab; letter-spacing: -.2em; user-select: none; }
+        [data-reorder-item].is-dragging { opacity: .45; }
         @media (max-width: 991.98px) {
             .admin-shell { flex-direction: column; }
             .admin-sidebar { position: static; flex: none; height: auto; padding: 1rem; }
@@ -43,5 +45,58 @@
 </head>
 <body>
     @yield('body')
+    <script>
+        document.addEventListener('submit', (event) => {
+            const message = event.target.dataset.confirm;
+
+            if (message && ! window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+
+        document.querySelectorAll('[data-reorder-form]').forEach((form) => {
+            const list = form.querySelector('[data-reorder-list]');
+            let dragged = null;
+            const currentOrder = () => Array.from(list.querySelectorAll('[data-reorder-position]'), (input) => input.name).join();
+            let orderBeforeDrag = currentOrder();
+
+            list.addEventListener('dragstart', (event) => {
+                dragged = event.target.closest('[data-reorder-item]');
+                orderBeforeDrag = currentOrder();
+                dragged?.classList.add('is-dragging');
+                event.dataTransfer.effectAllowed = 'move';
+            });
+
+            list.addEventListener('dragover', (event) => {
+                const target = event.target.closest('[data-reorder-item]');
+
+                if (! dragged || ! target || target === dragged) {
+                    return;
+                }
+
+                event.preventDefault();
+                const box = target.getBoundingClientRect();
+                list.insertBefore(dragged, event.clientY > box.top + box.height / 2 ? target.nextSibling : target);
+            });
+
+            list.addEventListener('dragend', () => {
+                if (! dragged) {
+                    return;
+                }
+
+                dragged.classList.remove('is-dragging');
+                dragged = null;
+
+                if (currentOrder() === orderBeforeDrag) {
+                    return;
+                }
+
+                list.querySelectorAll('[data-reorder-position]').forEach((input, index) => {
+                    input.value = index + 1;
+                });
+                form.requestSubmit();
+            });
+        });
+    </script>
 </body>
 </html>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\QuotationRequestMail;
 use App\Models\ContactEnquiry;
+use App\Models\Service;
 use App\Models\SiteContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,13 +16,13 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 class ContactController extends Controller
 {
     /**
-     * The services a visitor can choose in the quotation form: the current service names.
+     * The services a visitor can choose in the quotation form: the names of the services the website shows.
      *
      * @return list<string>
      */
     public static function serviceOptions(): array
     {
-        return array_column(ServicesController::services(), 'title');
+        return Service::forWebsite()->pluck('title')->all();
     }
 
     public function store(Request $request): RedirectResponse

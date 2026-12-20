@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
-@section('title', \App\Models\SiteContent::text('general.meta_title'))
-@section('meta_description', \App\Models\SiteContent::text('general.meta_description'))
+@section('canonical_url', route('home'))
 
 @php
     $heroVideo = 'videos/hero-truck.mp4';
@@ -20,7 +19,8 @@
             'image' => asset($heroPoster),
             'description' => 'Road freight and transportation company in Ranjangaon Ganpati, Pune, coordinating full truck load, part truck load, primary and secondary transportation and last-mile delivery for manufacturing, FMCG, industrial and corporate businesses.',
             'foundingDate' => '2015',
-            'email' => \App\Models\SiteContent::text('contact.email'),
+            'email' => \App\Models\ContactChannel::forWebsite('email')->first()?->value,
+            'telephone' => \App\Models\ContactChannel::forWebsite('phone')->first()?->value,
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => 'Office No. 39, Mahaganapati Vyapar Sankul',
@@ -29,12 +29,28 @@
                 'postalCode' => '412209',
                 'addressCountry' => 'IN',
             ],
+            'hasOfferCatalog' => [
+                '@type' => 'OfferCatalog',
+                'name' => 'Transport services',
+                'itemListElement' => \App\Models\Service::forWebsite()->map(fn (\App\Models\Service $service): array => array_filter([
+                    '@type' => 'Offer',
+                    'itemOffered' => array_filter([
+                        '@type' => 'Service',
+                        'name' => $service->seo_title ?: $service->title,
+                        'description' => $service->seo_description ?: $service->description,
+                        'url' => route('home').'#'.$service->slug,
+                        'image' => \App\Models\StoredImage::exists($service->image_path) ? asset($service->image_path) : null,
+                        'keywords' => $service->seo_keywords,
+                    ]),
+                ]))->values()->all(),
+            ],
             'areaServed' => [
                 ['@type' => 'City', 'name' => 'Pune'],
                 ['@type' => 'State', 'name' => 'Maharashtra'],
                 ['@type' => 'Country', 'name' => 'India'],
             ],
         ];
+        $organizationSchema = array_filter($organizationSchema, fn (mixed $value): bool => $value !== null);
     @endphp
     <script type="application/ld+json">{!! json_encode($organizationSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush

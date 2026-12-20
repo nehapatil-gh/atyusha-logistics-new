@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContactChannel;
+use App\Models\Service;
 use App\Models\SiteContent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -112,7 +113,7 @@ class AdminPanelTest extends TestCase
 
     public function test_phone_numbers_and_figures_keep_working_links_and_counters_when_edited(): void
     {
-        SiteContent::factory()->create(['key' => 'contact.phone_1', 'value' => '+91 99999 00000']);
+        ContactChannel::query()->where('type', 'phone')->ordered()->first()->update(['value' => '+91 99999 00000']);
         SiteContent::factory()->create(['key' => 'scale.stat_1_value', 'value' => '5000+']);
         SiteContent::factory()->create(['key' => 'scale.stat_2_value', 'value' => 'Pan-India']);
 
@@ -126,7 +127,7 @@ class AdminPanelTest extends TestCase
 
     public function test_renamed_services_are_the_choices_the_quotation_form_accepts(): void
     {
-        SiteContent::factory()->create(['key' => 'services.service_1_title', 'value' => 'Dedicated Truck']);
+        Service::query()->where('slug', 'full-truck-load')->update(['title' => 'Dedicated Truck']);
 
         $this->get('/')
             ->assertSee('data-select-service="Dedicated Truck"', false)
@@ -147,18 +148,18 @@ class AdminPanelTest extends TestCase
         $this->actingAs($admin)
             ->from('/admin/content/contact')
             ->put('/admin/content/contact', ['content' => [
-                'email' => 'not-an-email',
+                'facebook_url' => 'not a link',
                 'instagram_url' => 'javascript:alert(1)',
                 'intro' => str_repeat('a', 256),
             ]])
             ->assertRedirect('/admin/content/contact')
-            ->assertSessionHasErrors(['content.email', 'content.instagram_url', 'content.intro']);
+            ->assertSessionHasErrors(['content.facebook_url', 'content.instagram_url', 'content.intro']);
 
         $this->assertDatabaseCount('site_contents', 0);
         $this->actingAs($admin)->get('/admin/content/not-a-section')->assertNotFound();
     }
 
-    public function test_an_uploaded_logo_is_shown_in_the_header_and_footer(): void
+    public function test_an_uploaded_logo_is_kept_in_the_database_and_shown_in_the_header_and_footer(): void
     {
         $admin = User::factory()->admin()->create();
 
@@ -168,27 +169,34 @@ class AdminPanelTest extends TestCase
 
         $logoPath = SiteContent::query()->where('key', 'general.logo_image')->value('value');
 
-        try {
-            $this->assertMatchesRegularExpression('#^uploads/site/[A-Za-z0-9]{40}\.png$#', $logoPath);
-            $this->assertFileExists(public_path($logoPath));
+        $this->assertMatchesRegularExpression('#^media/\d+$#', $logoPath);
+        $this->assertFileDoesNotExist(public_path($logoPath));
+        $this->get('/'.$logoPath)->assertOk()->assertHeader('Content-Type', 'image/png');
 
-            SiteContent::forgetSavedValues();
-            $content = $this->get('/')->getContent();
+        SiteContent::forgetSavedValues();
+        $content = $this->get('/')->getContent();
 
-            $this->assertSame(2, substr_count($content, 'src="'.asset($logoPath).'" alt="" width="120" height="110"'));
+        $this->assertSame(2, substr_count($content, 'src="'.asset($logoPath).'" alt="" width="120" height="110"'));
 
-            $this->actingAs($admin)
-                ->put('/admin/content/general', ['content' => ['logo_image' => UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml')]])
-                ->assertSessionHasErrors('content.logo_image');
-        } finally {
-            File::delete(public_path($logoPath));
+        $this->actingAs($admin)
+            ->put('/admin/content/general', ['content' => ['logo_image' => UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml')]])
+            ->assertSessionHasErrors('content.logo_image');
 
-            foreach (['uploads/site', 'uploads'] as $directory) {
-                if (File::isEmptyDirectory(public_path($directory))) {
-                    File::deleteDirectory(public_path($directory));
-                }
-            }
-        }
+        $this->actingAs($admin)
+            ->put('/admin/content/general', ['content' => ['logo_image' => UploadedFile::fake()->image('new-logo.png', 90, 90)]])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('stored_images', 1);
+        $this->get('/'.$logoPath)->assertNotFound();
+    }
+
+    public function test_a_saved_image_whose_upload_is_gone_shows_the_original_image(): void
+    {
+        SiteContent::factory()->create(['key' => 'general.logo_image', 'value' => 'uploads/site/missing-logo.png']);
+
+        $this->get('/')
+            ->assertDontSee('uploads/site/missing-logo.png')
+            ->assertSee('src="'.asset('images/icons/atyusha-mark.png').'"', false);
     }
 
     public function test_the_website_shows_default_content_before_the_migration_has_run(): void

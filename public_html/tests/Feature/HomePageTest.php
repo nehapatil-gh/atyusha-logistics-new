@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HomePageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_homepage_displays_company_details_and_transport_services(): void
     {
         $response = $this->get('/');
@@ -76,7 +79,7 @@ class HomePageTest extends TestCase
             ->assertSee('tel:+919850352058', false)
             ->assertDontSee('Subscribe to our newsletter')
             ->assertDontSee('id="newsletter-email"', false)
-            ->assertSee('aria-label="Facebook"', false)
+            ->assertDontSee('aria-label="Facebook"', false)
             ->assertSee('Instagram')
             ->assertDontSee('TikTok')
             ->assertSee('WhatsApp')
