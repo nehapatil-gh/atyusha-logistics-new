@@ -283,7 +283,7 @@ if (prefersReducedMotion || !('IntersectionObserver' in window)) {
         window.requestAnimationFrame(updateCounter);
     };
 
-    const observer = new IntersectionObserver((entries, currentObserver) => {
+    const revealOnIntersect = (entries, currentObserver) => {
         entries.forEach((entry) => {
             if (!entry.isIntersecting) {
                 return;
@@ -297,9 +297,21 @@ if (prefersReducedMotion || !('IntersectionObserver' in window)) {
 
             currentObserver.unobserve(entry.target);
         });
-    }, { threshold: 0.14, rootMargin: '0px 0px -32px 0px' });
+    };
+
+    const observer = new IntersectionObserver(revealOnIntersect, { threshold: 0.14, rootMargin: '0px 0px -32px 0px' });
+
+    // Media frames start fully hidden by clip-path, which Chrome measures as 0% visible,
+    // so they would never reach the 0.14 threshold and would stay blank.
+    const mediaObserver = new IntersectionObserver(revealOnIntersect, { threshold: 0, rootMargin: '0px 0px -32px 0px' });
 
     revealElements.forEach((element) => {
+        if (element.matches('[data-reveal^="media"]')) {
+            mediaObserver.observe(element);
+
+            return;
+        }
+
         observer.observe(element);
     });
 
