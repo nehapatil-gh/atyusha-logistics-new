@@ -221,7 +221,7 @@ return [
             'phone_heading' => ['label' => 'Heading above a phone number without a label', 'default' => 'Phone'],
             'email_heading' => ['label' => 'Heading above an email address without a label', 'default' => 'Email'],
             'instagram_url' => ['label' => 'Instagram profile address', 'type' => 'url', 'default' => 'https://www.instagram.com/vakratundtransport2791/'],
-            'facebook_url' => ['label' => 'Facebook page address (the icon shows once it is set)', 'type' => 'url', 'default' => ''],
+            'facebook_url' => ['label' => 'Facebook page address (replace the placeholder with your page)', 'type' => 'url', 'default' => 'https://www.facebook.com/'],
             'whatsapp_label' => ['label' => 'Floating WhatsApp button', 'default' => 'Chat on WhatsApp'],
         ],
     ],

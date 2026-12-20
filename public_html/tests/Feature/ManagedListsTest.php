@@ -257,7 +257,7 @@ class ManagedListsTest extends TestCase
         $this->get('/')->assertDontSee('Mumbai branch');
     }
 
-    public function test_social_media_shows_only_as_icons_for_the_links_that_are_set(): void
+    public function test_instagram_and_facebook_show_as_icons_using_the_admin_links(): void
     {
         $content = $this->get('/')->getContent();
         $contact = substr($content, strpos($content, 'id="contact"'), strpos($content, 'id="quote"') - strpos($content, 'id="contact"'));
@@ -265,7 +265,7 @@ class ManagedListsTest extends TestCase
         $this->assertStringNotContainsString('contact-social-heading', $contact);
         $this->assertStringContainsString('<ul class="contact-information__socials" aria-label="Social media">', $contact);
         $this->assertStringContainsString('href="https://www.instagram.com/vakratundtransport2791/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"', $contact);
-        $this->assertStringNotContainsString('aria-label="Facebook"', $content);
+        $this->assertStringContainsString('href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"', $contact);
 
         $this->actingAs(User::factory()->admin()->create())
             ->put('/admin/content/contact', ['content' => ['facebook_url' => 'https://www.facebook.com/atyushalogistics']])
